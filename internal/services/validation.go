@@ -525,13 +525,13 @@ func credentialIssuerBound(claims map[string]any, credentialIssuer, expected str
 			return true
 		}
 	}
-	// For did:web, bind the DID host to the credential issuer host.
+	// For did:web, the escaped authority includes an explicitly advertised port.
 	if strings.HasPrefix(credentialIssuer, "did:web:") {
 		u, err := url.Parse(expected)
 		if err == nil {
 			parts := strings.Split(strings.TrimPrefix(credentialIssuer, "did:web:"), ":")
-			h, _ := url.PathUnescape(parts[0])
-			if !strings.EqualFold(h, u.Hostname()) {
+			h, decodeErr := url.PathUnescape(parts[0])
+			if decodeErr != nil || !strings.EqualFold(h, u.Host) {
 				return false
 			}
 			expectedPath := strings.Trim(u.Path, "/")
