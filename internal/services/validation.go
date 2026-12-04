@@ -19,8 +19,6 @@ import (
 	"github.com/eclipse-xfsc/oid4-vci-vp-library/model/credential"
 )
 
-const maxRemoteDocumentSize = 2 << 20 // 2 MiB
-
 // ValidateCredentialIssuerURI validates the issuer URL before any network access is performed.
 // This is deliberately separate from ValidateOffering so callers can prevent SSRF during
 // issuer metadata discovery itself.
@@ -150,11 +148,6 @@ type CredentialVerificationContext struct {
 	TenantID        string
 	GroupID         string
 	DisclosureFrame []string
-}
-
-type credentialVerificationRequest struct {
-	Credential      string   `json:"credential"`
-	DisclosureFrame []string `json:"disclosureFrame,omitempty"`
 }
 
 // verifyIssuedCredentialProof is a test seam around the Crypto Provider Signer verification API.
