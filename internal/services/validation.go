@@ -194,14 +194,14 @@ func validateIssuedCredential(ctx context.Context, raw json.RawMessage, expected
 		if strings.TrimSpace(compact) == "" {
 			return errors.New("issued credential is empty")
 		}
-		slog.Info("Issued Credential", compact)
+		slog.Info("Validating issued credential", "format", "compact")
 		return validateJWTIssuedCredential(ctx, compact, expectedCredentialIssuer, verifyContext)
 	}
 	var vc map[string]any
 	if err := json.Unmarshal(raw, &vc); err != nil || vc == nil {
 		return errors.New("issued credential must be a compact JWT/SD-JWT string or an LDP VC JSON object")
 	}
-	slog.Info("Issued Credential", vc)
+	slog.Info("Validating issued credential", "format", "json")
 	return validateLDPIssuedCredential(ctx, vc, expectedCredentialIssuer, verifyContext)
 }
 
@@ -283,6 +283,10 @@ func verifyCredentialWithSigner(ctx context.Context, rawCredential []byte, forma
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Accept", "application/json")
 	req.Header.Set("x-format", format)
+	req.Header.Set("x-namespace", verifyContext.Namespace)
+	req.Header.Set("x-group", verifyContext.Group)
+	req.Header.Set("x-tenantid", verifyContext.TenantID)
+	req.Header.Set("x-groupid", verifyContext.GroupID)
 	client := &http.Client{Timeout: 10 * time.Second}
 	resp, err := client.Do(req)
 	if err != nil {

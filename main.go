@@ -59,7 +59,7 @@ func main() {
 	session, err := connection.Connection(logger)
 
 	if err != nil {
-		log.Fatalf("failed to init session", err)
+		log.Fatalf("failed to init session: %v", err)
 	}
 
 	common.GetEnvironment().SetSession(session)
@@ -83,7 +83,7 @@ func main() {
 	err = messaging.CreateOtherClients()
 
 	if err != nil {
-		log.Fatalf("failed to init messaging", err)
+		log.Fatalf("failed to init messaging: %v", err)
 	}
 
 	srv := server.New(common.GetEnvironment(), config.CurrentCredentialRetrievalConfig.ServerMode)
