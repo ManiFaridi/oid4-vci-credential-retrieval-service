@@ -209,7 +209,11 @@ func validateJWTIssuedCredential(ctx context.Context, compact, expectedCredentia
 		return errors.New("issued JWT/SD-JWT credential has no issuer")
 	}
 
-	if err := verifyIssuedCredentialProof(ctx, []byte(compact), "dc+sd-jwt", verifyContext); err != nil {
+	format := "jwt_vc_json"
+	if strings.Contains(compact, "~") {
+		format = "dc+sd-jwt"
+	}
+	if err := verifyIssuedCredentialProof(ctx, []byte(compact), format, verifyContext); err != nil {
 		return fmt.Errorf("verify issued JWT/SD-JWT credential proof: %w", err)
 	}
 
@@ -256,7 +260,7 @@ func verifyCredentialWithSigner(ctx context.Context, rawCredential []byte, forma
 	if baseURL == "" {
 		return errors.New("signer URL is not configured")
 	}
-	if format != "dc+sd-jwt" && format != "ldp_vc" {
+	if format != "dc+sd-jwt" && format != "ldp_vc" && format != "jwt_vc_json" {
 		return fmt.Errorf("unsupported credential verification format %q", format)
 	}
 	endpoint := strings.TrimRight(baseURL, "/") + "/v1/credential/verify"
